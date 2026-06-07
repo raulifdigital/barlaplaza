@@ -26,10 +26,26 @@ import QRShare from './components/QRShare';
 import LoyaltyCardComponent from './components/LoyaltyCardComponent';
 import WaiterPanel from './components/WaiterPanel';
 import MenuItemCard from './components/MenuItemCard';
+import KitchenPasscodeGate from './components/KitchenPasscodeGate';
 
 export default function App() {
   // Navigation active view state
   const [activeScreen, setActiveScreen] = useState<'menu' | 'loyalty' | 'qr' | 'waiter'>('menu');
+  
+  // Kitchen authorization state (Passcode: 2026)
+  const [isKitchenAuthorized, setIsKitchenAuthorized] = useState(() => 
+    localStorage.getItem('kitchen_authorized_2026') === 'true'
+  );
+
+  const handleAuthorizeKitchen = () => {
+    localStorage.setItem('kitchen_authorized_2026', 'true');
+    setIsKitchenAuthorized(true);
+  };
+
+  const handleLockKitchen = () => {
+    localStorage.removeItem('kitchen_authorized_2026');
+    setIsKitchenAuthorized(false);
+  };
   
   // Menu filter States
   const [activeTab, setActiveTab] = useState<'all' | 'pizza' | 'cocina' | 'bebidas' | 'desayuno_cafe'>('all');
@@ -595,7 +611,11 @@ export default function App() {
 
         {/* VIEW 4: WAITER PANEL VIEW */}
         {activeScreen === 'waiter' && !submittedOrder && (
-          <WaiterPanel />
+          isKitchenAuthorized ? (
+            <WaiterPanel onLock={handleLockKitchen} />
+          ) : (
+            <KitchenPasscodeGate onAuthorize={handleAuthorizeKitchen} />
+          )
         )}
 
         {/* SUBMITTED SUCCESS VIEW */}

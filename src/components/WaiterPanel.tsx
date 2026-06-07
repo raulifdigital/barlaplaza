@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { ClipboardList, Check, X, RefreshCw, Layers, DollarSign, Bell, Trash2, ShieldAlert } from 'lucide-react';
+import { ClipboardList, Check, X, RefreshCw, Layers, DollarSign, Bell, Trash2, ShieldAlert, Lock } from 'lucide-react';
 import { Order } from '../types';
 
-export default function WaiterPanel() {
+interface WaiterPanelProps {
+  onLock?: () => void;
+}
+
+export default function WaiterPanel({ onLock }: WaiterPanelProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'served' | 'cancelled'>('pending');
@@ -165,6 +169,17 @@ export default function WaiterPanel() {
             <Trash2 className="w-3.5 h-3.5" />
             <span>Limpiar Terminados</span>
           </button>
+
+          {onLock && (
+            <button
+              onClick={onLock}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-[#7D756D] hover:text-[#8C3B2E] bg-[#FAF9F7] active:bg-[#EAE1D6] border border-[#E2D6C5] cursor-pointer transition-all"
+              title="Cerrar sesion de cocina"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Bloquear</span>
+            </button>
+          )}
         </div>
       </div>
 
