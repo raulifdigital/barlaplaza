@@ -55,7 +55,26 @@ export default function App() {
   // Cart state
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [showCartPanel, setShowCartPanel] = useState(false);
-  const [tableNumber, setTableNumber] = useState('Terraza 1');
+  // Load initial table number from URL parameter if present or default
+  const [tableNumber, setTableNumber] = useState<string>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get('mesa') || params.get('table');
+    return m ? decodeURIComponent(m) : 'Terraza 1';
+  });
+
+  // Synchronize table parameter in URL address bar
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('mesa') !== tableNumber) {
+        url.searchParams.set('mesa', tableNumber);
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch (e) {
+      console.warn('Could not update URL parameter:', e);
+    }
+  }, [tableNumber]);
+
   const [clientName, setClientName] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
 
@@ -363,8 +382,12 @@ export default function App() {
             <span className="px-2.5 py-1 bg-white/5 rounded-lg flex items-center gap-1">
               📍 Plaza de Sedella
             </span>
-            <span className="px-2.5 py-1 bg-white/5 rounded-lg flex items-center gap-1">
-              📱 Código QR Oficial
+            <span className={`px-2.5 py-1 rounded-lg flex items-center gap-1 font-bold border transition-all ${
+              tableNumber === 'Para Llevar'
+                ? 'bg-white/10 text-[#D48C6F] border-[#D48C6F]/20'
+                : 'bg-white/15 text-emerald-300 border-emerald-500/30 animate-pulse'
+            }`}>
+              📍 Mesa Activa: {tableNumber}
             </span>
           </div>
         </div>
@@ -598,14 +621,17 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 3: QR SHARING VIEW */}
+        {/* VIEW 3: QR SHARING VIEW (Mesa & QR de Consumo) */}
         {activeScreen === 'qr' && !submittedOrder && (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold font-serif text-[#2D2A26]">Enlace de Mesa Único</h3>
+          <div className="space-y-6 animate-fade-in">
+            <h3 className="text-xl font-bold font-serif text-[#2D2A26] flex items-center gap-2">
+              <QrCode className="w-5 h-5 text-[#8C3B2E]" />
+              <span>Consumos & Código QR</span>
+            </h3>
             <p className="text-sm text-[#7D756D] -mt-4 font-medium">
-              Invita a tus amigos y comensales de la mesa a escanear esta carta en sus propios teléfonos.
+              Consulta el estado de tu cuenta de mesa en tiempo real o genera códigos QR nativos para otros teléfonos.
             </p>
-            <QRShare />
+            <QRShare currentTable={tableNumber} onTableChange={setTableNumber} />
           </div>
         )}
 
