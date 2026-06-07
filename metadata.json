@@ -1,0 +1,6 @@
+{
+  "name": "Bar La Plaza - Sedella",
+  "description": "Carta digital interactiva con pedidos en tiempo real y tarjeta de fidelización para el Bar La Plaza en Sedella, España.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
